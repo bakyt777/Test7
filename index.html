@@ -385,7 +385,9 @@ function renderReviews() {
 }
 
 /* ---------- корзина ---------- */
+const MAX_QTY = 10;
 function addToCart(id, delta = 1) {
+  if (delta > 0 && (cart[id] || 0) >= MAX_QTY) { toast(`Не больше ${MAX_QTY} шт. одного товара`); return; }
   cart[id] = (cart[id] || 0) + delta;
   if (cart[id] <= 0) delete cart[id];
   localStorage.setItem("cart", JSON.stringify(cart));
@@ -464,17 +466,18 @@ function openCart() {
 
 /* ---------- оформление заказа ---------- */
 function openCheckout(items, fromCart) {
-  co = { items, fromCart, promo: "", quote: null };
+  co = { items, fromCart, promo: "", quote: null, paid: 0 };
   const email = localStorage.getItem("email") || "";
   openSheet("checkout", `<div class="pane"><h2>Оформление</h2>
-    ${items.map(([id, q]) => itemRow(id, q, false)).join("")}
-    <div class="label">Промокод</div>
+    <div id="coItems">${items.map(([id, q]) => itemRow(id, q, false)).join("")}</div>
+    ${DATA.api ? `<div class="label">Промокод</div>
     <div class="promo-row"><input class="field" id="promo" placeholder="Если есть" autocomplete="off" maxlength="20">
       <button data-apply>Применить</button></div>
     <div class="msg" id="promoMsg"></div>
     <div class="label">Почта для связи</div>
     <input class="field" id="email" type="email" inputmode="email" placeholder="name@mail.ru" value="${esc(email)}" autocomplete="email">
-    <div class="msg" id="emailMsg"></div>
+    <div class="msg" id="emailMsg"></div>` :
+    `<div class="msg note">${items.length > 1 ? "Каждый товар оплачивается отдельным счётом, по очереди. " : ""}После оплаты бот попросит вашу почту в чате.</div>`}
     <div class="sum" id="sum"></div>
     <button class="btn" id="payBtn" data-pay></button>
   </div>`);
@@ -487,7 +490,11 @@ function renderSum() {
   $("sum").innerHTML = `<div><span>Сумма</span><span>${sub} ⭐</span></div>` +
     (q && q.discount ? `<div class="disc"><span>Скидка ${q.percent}%</span><span>−${q.discount} ⭐</span></div>` : "") +
     `<div class="tot"><span>К оплате</span><span>${total} ⭐</span></div>`;
-  $("payBtn").textContent = `Оплатить ${total} ⭐`;
+  if (DATA.api || (co.items.length === 1 && !co.paid)) $("payBtn").textContent = `Оплатить ${total} ⭐`;
+  else {
+    const [id, qn] = co.items[0];
+    $("payBtn").textContent = `Оплатить: ${byId(id).name}${qn > 1 ? " ×" + qn : ""} · ${byId(id).price * qn} ⭐ (${co.paid + 1} из ${co.paid + co.items.length})`;
+  }
 }
 
 const apiItems = () => co.items.map(([id, qty]) => ({ id, qty }));
@@ -511,13 +518,13 @@ async function applyPromo() {
 }
 
 async function pay() {
+  if (!inTelegram) { toast("Откройте магазин внутри Telegram"); return; }
+  if (!DATA.api) return payFallback();
   const email = $("email").value.trim(), emsg = $("emailMsg");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     emsg.className = "msg bad"; emsg.textContent = "Укажите корректную почту"; $("email").focus(); return;
   }
   emsg.textContent = ""; localStorage.setItem("email", email);
-  if (!inTelegram) { toast("Откройте магазин внутри Telegram"); return; }
-  if (!DATA.api) return payFallback(email);
   if ($("promo").value.trim().toUpperCase() !== co.promo) await applyPromo();
   if ($("promo").value.trim() && !co.promo) return;  // промокод не прошёл
   const btn = $("payBtn"); btn.disabled = true; btn.textContent = "Создаём счёт…";
@@ -540,24 +547,32 @@ async function pay() {
   if (sheet === "checkout") { btn.disabled = false; renderSum(); }
 }
 
-// запасной вариант, пока сервер бота недоступен: готовая ссылка на оплату товара
-function payFallback(email) {
-  const single = co.items.length === 1 && co.items[0][1] === 1 && byId(co.items[0][0]).invoice;
-  if (single) {
-    const fromCart = co.fromCart;
-    tg.openInvoice(byId(co.items[0][0]).invoice, (status) => {
-      if (status === "paid") {
-        if (fromCart) { cart = {}; localStorage.setItem("cart", "{}"); }
+// пока сервер бота недоступен: готовые ссылки на оплату, каждая позиция — отдельным счётом,
+// всё внутри приложения
+function payFallback() {
+  const [id, q] = co.items[0], p = byId(id);
+  const link = p && p.invoices && p.invoices[String(q)];
+  if (!link) { toast("Товар недоступен — обновите страницу"); return; }
+  const btn = $("payBtn"); btn.disabled = true;
+  tg.openInvoice(link, (status) => {
+    if (!co) return;
+    btn.disabled = false;
+    if (status === "paid") {
+      try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+      if (co.fromCart) { delete cart[id]; localStorage.setItem("cart", JSON.stringify(cart)); updateCart(); }
+      co.items.shift(); co.paid++;
+      if (!co.items.length) {
         openSheet("done", `<div class="done"><div class="ic">✓</div><h2>Оплата прошла!</h2>
-          <p>Детали заказа — в чате с ботом.</p><button class="btn" data-close>Отлично</button></div>`);
-      } else if (status === "failed") toast("Оплата не прошла");
-    });
-    return;
-  }
-  // несколько товаров — счёт пришлёт бот в чате
-  const param = "c" + co.items.map(([id, q]) => `${id}-${q}`).join("_");
-  if (co.fromCart) { cart = {}; localStorage.setItem("cart", "{}"); }
-  tg.openTelegramLink(`https://t.me/${DATA.bot}?start=${param}`);
+          <p>Детали заказа — в чате с ботом.<br>Бот попросит там вашу почту для связи.</p>
+          <button class="btn" data-close>Отлично</button></div>`);
+        if (tab === "products") renderProducts(false);
+        return;
+      }
+      $("coItems").innerHTML = co.items.map(([i, n]) => itemRow(i, n, false)).join("");
+      renderSum();
+      toast(`Оплачено ${co.paid} из ${co.paid + co.items.length}`);
+    } else if (status === "failed") toast("Оплата не прошла");
+  });
 }
 
 /* ---------- отзывы ---------- */
@@ -595,8 +610,8 @@ document.addEventListener("click", (e) => {
   if (d.tab) setTab(d.tab);
   else if (d.cat !== undefined) { category = d.cat; haptic(); renderProducts(); }
   else if (d.gocat !== undefined) { category = d.gocat; setTab("products"); }
-  else if (d.add) { e.stopPropagation(); addToCart(d.add); toast("Добавлено в корзину"); }
-  else if (d.addClose) { addToCart(d.addClose); closeSheet(); toast("Добавлено в корзину"); }
+  else if (d.add) { e.stopPropagation(); if ((cart[d.add] || 0) < MAX_QTY) toast("Добавлено в корзину"); addToCart(d.add); }
+  else if (d.addClose) { const ok = (cart[d.addClose] || 0) < MAX_QTY; addToCart(d.addClose); closeSheet(); if (ok) toast("Добавлено в корзину"); }
   else if (d.buy) openCheckout([[Number(d.buy), 1]], false);
   else if (d.close !== undefined) closeSheet();
   else if (d.inc) addToCart(d.inc, 1);

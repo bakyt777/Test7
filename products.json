@@ -1,6 +1,8 @@
 {
  "shop": "Мой магазин",
  "bot": "usgabausbot",
+ "api": "",
+ "tariffs": "Тарифы",
  "products": [
   {
    "id": 1,
@@ -11,5 +13,6 @@
    "image": "images/1.jpg?v=1",
    "invoice": "https://t.me/$hvmZ07Op8UhnGAAAzh5fs-CFnBI"
   }
- ]
+ ],
+ "reviews": []
 }

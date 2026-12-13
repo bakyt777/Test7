@@ -480,6 +480,9 @@ function openCheckout(items, fromCart) {
     `<div class="msg note">${items.length > 1 ? "Каждый товар оплачивается отдельным счётом, по очереди. " : ""}После оплаты бот попросит вашу почту в чате.</div>`}
     <div class="sum" id="sum"></div>
     <button class="btn" id="payBtn" data-pay></button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" data-order-seller>🧑‍💼 Заказать через продавца</button>
+    <div class="msg note" style="text-align:center">Оплата напрямую продавцу — он свяжется с вами в Telegram</div>
   </div>`);
   renderSum();
 }
@@ -575,6 +578,16 @@ function payFallback() {
   });
 }
 
+// заказ через продавца: оплата напрямую, заявка уходит продавцу в чат
+function orderViaSeller() {
+  if (!DATA.bot) { toast("Магазин не настроен"); return; }
+  const param = "o" + co.items.map(([id, q]) => `${id}-${q}`).join("_");
+  if (param.length > 60) { toast("Слишком много позиций — оформите заявку в два захода"); return; }
+  if (co.fromCart) { cart = {}; localStorage.setItem("cart", "{}"); }
+  const link = `https://t.me/${DATA.bot}?start=${param}`;
+  if (inTelegram) { tg.openTelegramLink(link); tg.close(); } else { location.href = link; }
+}
+
 /* ---------- отзывы ---------- */
 let rating = 5;
 function openWrite() {
@@ -604,7 +617,7 @@ async function sendReview() {
 
 /* ---------- события ---------- */
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab],[data-cat],[data-gocat],[data-add],[data-add-close],[data-buy],[data-close],[data-inc],[data-dec],[data-checkout-cart],[data-apply],[data-pay],[data-write],[data-rate],[data-send-review],[data-open]");
+  const t = e.target.closest("[data-tab],[data-cat],[data-gocat],[data-add],[data-add-close],[data-buy],[data-close],[data-inc],[data-dec],[data-checkout-cart],[data-apply],[data-pay],[data-order-seller],[data-write],[data-rate],[data-send-review],[data-open]");
   if (!t) return;
   const d = t.dataset;
   if (d.tab) setTab(d.tab);
@@ -619,6 +632,7 @@ document.addEventListener("click", (e) => {
   else if (d.checkoutCart !== undefined) openCheckout(cartItems(), true);
   else if (d.apply !== undefined) applyPromo();
   else if (d.pay !== undefined) pay();
+  else if (d.orderSeller !== undefined) orderViaSeller();
   else if (d.write !== undefined) openWrite();
   else if (d.rate) setRating(Number(d.rate));
   else if (d.sendReview !== undefined) sendReview();

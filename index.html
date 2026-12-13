@@ -202,6 +202,10 @@
   .done { text-align: center; padding: 40px 24px 30px; }
   .done .ic { width: 76px; height: 76px; border-radius: 26px; margin: 0 auto 16px; display: grid; place-items: center;
     background: var(--grad); font-size: 36px; color: #fff; box-shadow: 0 16px 40px -14px rgba(139,92,246,.9); }
+  .seller-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 4px 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .seller-card .avatar { width: 46px; height: 46px; border-radius: 14px; font-size: 18px; }
+  .seller-card b { font-size: 17px; } .seller-card small { display: block; color: var(--hint); font-size: 12px; }
   .done h2 { margin: 0 0 6px; }
   .done p { color: var(--soft); margin: 0 0 22px; }
 
@@ -579,26 +583,50 @@ function payFallback() {
 }
 
 // заказ через продавца: оплата напрямую, заявка уходит продавцу в чат
+let sellerText = "";
 function orderViaSeller() {
-  // текст заказа, чтобы покупатель мог вставить его в переписку с продавцом
-  const text = "Здравствуйте! Хочу заказать:\n" +
+  // текст заказа, который покупатель отправит продавцу
+  sellerText = "Здравствуйте! Хочу заказать:\n" +
     co.items.map(([id, q]) => `• ${byId(id).name} × ${q} — ${byId(id).price * q} ⭐`).join("\n") +
     `\nИтого: ${sumOf(co.items)} ⭐`;
-  try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
-  if (DATA.seller) {
-    // открываем личный аккаунт продавца (приложение остаётся открытым)
-    toast("Текст заказа скопирован — вставьте его в чат");
-    const link = `https://t.me/${DATA.seller}`;
-    if (inTelegram) tg.openTelegramLink(link); else window.open(link, "_blank");
+  if (!DATA.seller) {
+    // продавец не указал аккаунт — отправляем заявку через бота
+    if (!DATA.bot) { toast("Продавец пока не указал контакт"); return; }
+    const param = "o" + co.items.map(([id, q]) => `${id}-${q}`).join("_");
+    if (param.length > 60) { toast("Слишком много позиций — оформите заявку в два захода"); return; }
+    if (co.fromCart) { cart = {}; localStorage.setItem("cart", "{}"); }
+    if (inTelegram) tg.openTelegramLink(`https://t.me/${DATA.bot}?start=${param}`);
+    else location.href = `https://t.me/${DATA.bot}?start=${param}`;
     return;
   }
-  // продавец не указал аккаунт — отправляем заявку через бота
-  if (!DATA.bot) { toast("Продавец пока не указал контакт"); return; }
-  const param = "o" + co.items.map(([id, q]) => `${id}-${q}`).join("_");
-  if (param.length > 60) { toast("Слишком много позиций — оформите заявку в два захода"); return; }
-  if (co.fromCart) { cart = {}; localStorage.setItem("cart", "{}"); }
-  const link = `https://t.me/${DATA.bot}?start=${param}`;
-  if (inTelegram) tg.openTelegramLink(link); else location.href = link;
+  // показываем экран с аккаунтом продавца — приложение НЕ закрывается
+  openSheet("seller", `<div class="pane"><h2>Заказ у продавца</h2>
+    ${co.items.map(([id, q]) => itemRow(id, q, false)).join("")}
+    <div class="sum"><div class="tot"><span>Итого</span><span>${sumOf(co.items)} ⭐</span></div></div>
+    <div class="label">Напишите продавцу — он подтвердит заказ и оплату</div>
+    <div class="seller-card">
+      <div class="avatar">${esc(DATA.seller[0].toUpperCase())}</div>
+      <div><b>@${esc(DATA.seller)}</b><small>Продавец</small></div>
+    </div>
+    <div class="msg note" id="copyMsg">Нажмите кнопку — откроется чат с продавцом, текст заказа уже скопирован.</div>
+    <div style="height:12px"></div>
+    <button class="btn" data-open-seller>💬 Написать @${esc(DATA.seller)}</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost" data-copy-order>📋 Скопировать текст заказа</button>
+  </div>`);
+}
+
+function copyOrderText() {
+  try { if (navigator.clipboard) navigator.clipboard.writeText(sellerText).catch(() => {}); } catch (e) {}
+  const m = $("copyMsg"); if (m) { m.className = "msg ok"; m.textContent = "Текст заказа скопирован ✓"; }
+  toast("Скопировано");
+}
+
+function openSellerChat() {
+  copyOrderText();
+  if (co && co.fromCart) { cart = {}; localStorage.setItem("cart", "{}"); }
+  const link = `https://t.me/${DATA.seller}`;
+  if (inTelegram) tg.openTelegramLink(link); else window.open(link, "_blank");
 }
 
 /* ---------- отзывы ---------- */
@@ -630,7 +658,7 @@ async function sendReview() {
 
 /* ---------- события ---------- */
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab],[data-cat],[data-gocat],[data-add],[data-add-close],[data-buy],[data-close],[data-inc],[data-dec],[data-checkout-cart],[data-apply],[data-pay],[data-order-seller],[data-write],[data-rate],[data-send-review],[data-open]");
+  const t = e.target.closest("[data-tab],[data-cat],[data-gocat],[data-add],[data-add-close],[data-buy],[data-close],[data-inc],[data-dec],[data-checkout-cart],[data-apply],[data-pay],[data-order-seller],[data-open-seller],[data-copy-order],[data-write],[data-rate],[data-send-review],[data-open]");
   if (!t) return;
   const d = t.dataset;
   if (d.tab) setTab(d.tab);
@@ -646,6 +674,8 @@ document.addEventListener("click", (e) => {
   else if (d.apply !== undefined) applyPromo();
   else if (d.pay !== undefined) pay();
   else if (d.orderSeller !== undefined) orderViaSeller();
+  else if (d.openSeller !== undefined) openSellerChat();
+  else if (d.copyOrder !== undefined) copyOrderText();
   else if (d.write !== undefined) openWrite();
   else if (d.rate) setRating(Number(d.rate));
   else if (d.sendReview !== undefined) sendReview();

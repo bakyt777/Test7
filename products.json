@@ -1,0 +1,15 @@
+{
+ "shop": "Мой магазин",
+ "bot": "usgabausbot",
+ "products": [
+  {
+   "id": 1,
+   "name": "Алина",
+   "description": "13",
+   "price": 500,
+   "category": "Дети",
+   "image": "images/1.jpg?v=1",
+   "invoice": "https://t.me/$hvmZ07Op8UhnGAAAzh5fs-CFnBI"
+  }
+ ]
+}

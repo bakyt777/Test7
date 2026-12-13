@@ -580,12 +580,25 @@ function payFallback() {
 
 // заказ через продавца: оплата напрямую, заявка уходит продавцу в чат
 function orderViaSeller() {
-  if (!DATA.bot) { toast("Магазин не настроен"); return; }
+  // текст заказа, чтобы покупатель мог вставить его в переписку с продавцом
+  const text = "Здравствуйте! Хочу заказать:\n" +
+    co.items.map(([id, q]) => `• ${byId(id).name} × ${q} — ${byId(id).price * q} ⭐`).join("\n") +
+    `\nИтого: ${sumOf(co.items)} ⭐`;
+  try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+  if (DATA.seller) {
+    // открываем личный аккаунт продавца (приложение остаётся открытым)
+    toast("Текст заказа скопирован — вставьте его в чат");
+    const link = `https://t.me/${DATA.seller}`;
+    if (inTelegram) tg.openTelegramLink(link); else window.open(link, "_blank");
+    return;
+  }
+  // продавец не указал аккаунт — отправляем заявку через бота
+  if (!DATA.bot) { toast("Продавец пока не указал контакт"); return; }
   const param = "o" + co.items.map(([id, q]) => `${id}-${q}`).join("_");
   if (param.length > 60) { toast("Слишком много позиций — оформите заявку в два захода"); return; }
   if (co.fromCart) { cart = {}; localStorage.setItem("cart", "{}"); }
   const link = `https://t.me/${DATA.bot}?start=${param}`;
-  if (inTelegram) { tg.openTelegramLink(link); tg.close(); } else { location.href = link; }
+  if (inTelegram) tg.openTelegramLink(link); else location.href = link;
 }
 
 /* ---------- отзывы ---------- */

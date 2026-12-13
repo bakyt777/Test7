@@ -11,7 +11,18 @@
    "price": 500,
    "category": "Дети",
    "image": "images/1.jpg?v=1",
-   "invoice": "https://t.me/$hvmZ07Op8UhnGAAAzh5fs-CFnBI"
+   "invoices": {
+    "1": "https://t.me/$XXV-6LOp8UhsGAAAOvXqkGTa9-4",
+    "2": "https://t.me/$rlySg7Op8UhtGAAAGK7D59Suqws",
+    "3": "https://t.me/$tJNIaLOp8UhuGAAAs4WpA7-JUYE",
+    "4": "https://t.me/$-70CxbOp8UhvGAAAToepnV4r-nU",
+    "5": "https://t.me/$wnI2J7Op8UhwGAAALs1pPFDYm20",
+    "6": "https://t.me/$uy63LbOp8UhxGAAAOUPwuKiQfas",
+    "7": "https://t.me/$KXWKFLOp8UhyGAAAVclWUNzIcro",
+    "8": "https://t.me/$d6Zi7bOp8UhzGAAAibyujqtt02w",
+    "9": "https://t.me/$k1SNnbOp8Uh0GAAAcKYbAxMeVJY",
+    "10": "https://t.me/$FlIRNrOp8Uh1GAAAY8MMBd04QY8"
+   }
   }
  ],
  "reviews": []

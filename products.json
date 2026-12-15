@@ -24,6 +24,26 @@
     "9": "https://t.me/$k1SNnbOp8Uh0GAAAcKYbAxMeVJY",
     "10": "https://t.me/$FlIRNrOp8Uh1GAAAY8MMBd04QY8"
    }
+  },
+  {
+   "id": 2,
+   "name": "Дети / Kids",
+   "description": "7-15 лет / old",
+   "price": 699,
+   "category": "Дети",
+   "image": "images/2.jpg?v=2",
+   "invoices": {
+    "1": "https://t.me/$RXno3NVpEElIFgAAbiRgemQjfMk",
+    "2": "https://t.me/$klTlkNVpEElJFgAAZzJDjXTiKAY",
+    "3": "https://t.me/$kB_4KdVpEElKFgAAZyE2HGyEauo",
+    "4": "https://t.me/$luOy9tVpEElLFgAApQgI3EdxNIA",
+    "5": "https://t.me/$O7hm2tVpEElMFgAAVEVjcvNkuZs",
+    "6": "https://t.me/$KptdV9VpEElNFgAAWWY7hI0yB7k",
+    "7": "https://t.me/$wX59bNVpEElOFgAAD-X5TCqrHpM",
+    "8": "https://t.me/$8KY6iNVpEElPFgAAhQ04OP1MerA",
+    "9": "https://t.me/$phvmntVpEElQFgAADwVC97HITYk",
+    "10": "https://t.me/$wlbzDdVpEElRFgAABC_nw96CkPc"
+   }
   }
  ],
  "reviews": []

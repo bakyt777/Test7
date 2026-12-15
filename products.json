@@ -4,6 +4,7 @@
  "api": "",
  "seller": "netyjenet",
  "tariffs": "Тарифы",
+ "pay_id": "main",
  "products": [
   {
    "id": 2,
@@ -13,16 +14,16 @@
    "category": "Дети",
    "image": "images/2.jpg?v=2",
    "invoices": {
-    "1": "https://t.me/$RXno3NVpEElIFgAAbiRgemQjfMk",
-    "2": "https://t.me/$klTlkNVpEElJFgAAZzJDjXTiKAY",
-    "3": "https://t.me/$kB_4KdVpEElKFgAAZyE2HGyEauo",
-    "4": "https://t.me/$luOy9tVpEElLFgAApQgI3EdxNIA",
-    "5": "https://t.me/$O7hm2tVpEElMFgAAVEVjcvNkuZs",
-    "6": "https://t.me/$KptdV9VpEElNFgAAWWY7hI0yB7k",
-    "7": "https://t.me/$wX59bNVpEElOFgAAD-X5TCqrHpM",
-    "8": "https://t.me/$8KY6iNVpEElPFgAAhQ04OP1MerA",
-    "9": "https://t.me/$phvmntVpEElQFgAADwVC97HITYk",
-    "10": "https://t.me/$wlbzDdVpEElRFgAABC_nw96CkPc"
+    "1": "https://t.me/$55-ALtVpEEliFgAAdAShCQkwFes",
+    "2": "https://t.me/$5LaMzdVpEEljFgAAUFAq1AeSPVU",
+    "3": "https://t.me/$-ZAdq9VpEElkFgAA3pEyY9_yewY",
+    "4": "https://t.me/$RICY2dVpEEllFgAAJ-jDb_Akat8",
+    "5": "https://t.me/$hiDZYtVpEElmFgAAZVR3RhdoZIo",
+    "6": "https://t.me/$Ekqb4dVpEElnFgAAPQJ7ppQ7qsg",
+    "7": "https://t.me/$yZPMQNVpEEloFgAA2Y6TdizczwE",
+    "8": "https://t.me/$PIf8M9VpEElpFgAAXzHOSXQDRO8",
+    "9": "https://t.me/$u3HvG9VpEElqFgAALQ4HzuBtrMA",
+    "10": "https://t.me/$9xLMNtVpEElrFgAAh79iXLItdqc"
    }
   }
  ],

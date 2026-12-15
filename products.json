@@ -25,6 +25,26 @@
     "9": "https://t.me/$_7g6jcRKCVW7AgAARVW1VyVsm9s",
     "10": "https://t.me/$9nkXScRKCVW8AgAAHnTcZ-hjquM"
    }
+  },
+  {
+   "id": 3,
+   "name": "Подростки",
+   "description": "15-18 лет",
+   "price": 399,
+   "category": "Дети",
+   "image": "images/3.jpg?v=3",
+   "invoices": {
+    "1": "https://t.me/$kPCluMRKEVVwAwAAjiTe2p_ln6g",
+    "2": "https://t.me/$iDh2hcRKEVVxAwAAg3GnO0TOC4c",
+    "3": "https://t.me/$9nIqncRKEVVyAwAA1mH-lUWgnKA",
+    "4": "https://t.me/$RdDrMMRKEVVzAwAAjwXtysKlF8g",
+    "5": "https://t.me/$sbqyXsRKEVV0AwAAWxZG0a1hG_E",
+    "6": "https://t.me/$lXc4PMRKEVV1AwAAGDTkEV97_n4",
+    "7": "https://t.me/$458e48RKEVV2AwAADFbRfTvy1J0",
+    "8": "https://t.me/$GJQa98RKEVV3AwAAO-ockut-mCc",
+    "9": "https://t.me/$1j_wfsRKEVV4AwAAspyLiPh_h2U",
+    "10": "https://t.me/$rT6KisRKEVV5AwAABYjfd3lUbWA"
+   }
   }
  ],
  "reviews": []

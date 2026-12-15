@@ -45,6 +45,26 @@
     "9": "https://t.me/$1j_wfsRKEVV4AwAAspyLiPh_h2U",
     "10": "https://t.me/$rT6KisRKEVV5AwAABYjfd3lUbWA"
    }
+  },
+  {
+   "id": 4,
+   "name": "Базовый - 100р",
+   "description": "Доступ к каналу ( + 150 видео )\nУникальный контент K1ds ( 10 видео )\nПоддержка 24/7",
+   "price": 100,
+   "category": "Тарифы",
+   "image": "images/4.jpg?v=4",
+   "invoices": {
+    "1": "https://t.me/$NxToq8RKEVV6AwAAnVwhI3rnQ8s",
+    "2": "https://t.me/$CfRihsRKEVV7AwAA3TFbpn2Q_Lg",
+    "3": "https://t.me/$ACaTCMRKEVV8AwAA5NwQWq1P9Mo",
+    "4": "https://t.me/$Bil5C8RKEVV9AwAABSgHdQ4sJoU",
+    "5": "https://t.me/$ZmIhV8RKEVV-AwAANv2fBV7DS7s",
+    "6": "https://t.me/$YIR8g8RKEVV_AwAAu2kpjeG2rTc",
+    "7": "https://t.me/$i1X7X8RKEVWAAwAAGdX_Ntn0BqE",
+    "8": "https://t.me/$Bzzol8RKEVWBAwAAiYHrvwT5h9I",
+    "9": "https://t.me/$bxUWksRKEVWCAwAA4wAiRPY5wH4",
+    "10": "https://t.me/$LpbOwcRKEVWDAwAA8X7QmZ7HKYc"
+   }
   }
  ],
  "reviews": []
